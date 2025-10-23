@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ST-PRO — Распределение уборки рядов</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #f5f5f5;
+    color: #333;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.8em;
+    margin-bottom: 10px;
+    color: #2c7be5;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 1.2em;
+    color: #555;
+    margin-bottom: 25px;
+  }
+
+  .container {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .input-block {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  select {
+    width: 100%;
+    height: 200px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+  }
+
+  .btn-container {
+    text-align: center;
+    margin: 25px 0 10px 0;
+  }
+
+  button {
+    display: inline-block;
+    margin: 8px;
+    padding: 12px 26px;
+    font-size: 17px;
+    background-color: #2c7be5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background-color: #1e63c7;
+  }
+
+  .result {
+    margin-top: 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    word-wrap: break-word;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    font-size: 15px;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 1.5em;
+    }
+    h2 {
+      font-size: 1em;
+    }
+    .container {
+      flex-direction: column;
+      align-items: center;
+    }
+    select {
+      font-size: 15px;
+      height: 150px;
+    }
+    button {
+      width: 90%;
+      font-size: 16px;
+      padding: 14px 0;
+    }
+    .result {
+      font-size: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>ST-PRO</h1>
+<h2>Распределение уборки рядов</h2>
+
+<div class="container">
+  <div class="input-block">
+    <h3>Выберите ряды</h3>
+    <select id="rows" multiple>
+      <option value="1">1 (31 позиций)</option>
+      <option value="2">2 (21 позиций)</option>
+      <option value="3">3 (21 позиций)</option>
+      <option value="4">4 (21 позиций)</option>
+      <option value="5">5 (21 позиций)</option>
+      <option value="6">6 (21 позиций)</option>
+      <option value="7">7 (23 позиций)</option>
+      <option value="8">8 (25 позиций)</option>
+      <option value="9">9 (22 позиций)</option>
+      <option value="10">10 (24 позиций)</option>
+      <option value="11">11 (30 позиций)</option>
+      <option value="12">12 (24 позиций)</option>
+      <option value="CH00">CH00 (позиции 0–7)</option>
+      <option value="SCZYT">SCZYT (убирают всё)</option>
+      <option value="WARZ">WARZ (убирают всё)</option>
+    </select>
+  </div>
+
+  <div class="input-block">
+    <h3>Выберите имена</h3>
+    <select id="people" multiple>
+      <option value="CHAIKS">CHAIKS</option>
+      <option value="KORINM">KORINM</option>
+      <option value="SHEREA">SHEREA</option>
+      <option value="NOVIKOV">NOVIKOV</option>
+      <option value="KHARCD">KHARCD</option>
+      <option value="KURIVO">KURIVO</option>
+      <option value="HALUSI">HALUSI</option>
+      <option value="NONE">NONE</option>
+    </select>
+  </div>
+</div>
+
+<div class="btn-container">
+  <button onclick="assignRows()">Распределить</button>
+  <button onclick="copyResult()">Скопировать результат</button>
+</div>
+
+<div class="result" id="result"></div>
+
+<script>
+function assignRows() {
+  const selectedRows = Array.from(document.getElementById("rows").selectedOptions).map(opt => opt.value);
+  const selectedPeople = Array.from(document.getElementById("people").selectedOptions).map(opt => opt.value);
+  const resultDiv = document.getElementById("result");
+
+  if (selectedRows.length === 0 || selectedPeople.length === 0) {
+    resultDiv.innerHTML = "<p style='color:red;'>Пожалуйста, выберите ряды и имена.</p>";
+    return;
+  }
+
+  // количество позиций в каждом ряду
+  const rowPositions = {
+    "1": 31, "2": 21, "3": 21, "4": 21, "5": 21, "6": 21,
+    "7": 23, "8": 25, "9": 22, "10": 24, "11": 30, "12": 24,
+    "CH00": 8, "SCZYT": "ALL", "WARZ": "ALL"
+  };
+
+  let output = "";
+  const perRow = Math.floor(selectedPeople.length / selectedRows.length);
+  let remainder = selectedPeople.length % selectedRows.length;
+  let startIndex = 0;
+
+  selectedRows.forEach(row => {
+    let count = perRow + (remainder > 0 ? 1 : 0);
+    remainder = Math.max(0, remainder - 1);
+
+    const group = selectedPeople.slice(startIndex, startIndex + count);
+    startIndex += count;
+
+    output += `\n=== Ряд ${row} ===\n`;
+
+    if (group.length === 0) {
+      output += "⚠️ Нет назначенных людей для этого ряда.\n";
+      return;
+    }
+
+    const total = rowPositions[row];
+
+    if (total === "ALL") {
+      output += `${group.join(", ")}: убирают всё\n`;
+      return;
+    }
+
+    let perPerson = Math.floor(total / group.length);
+    let startPos = (row === "CH00") ? 0 : 1;
+
+    group.forEach((person, i) => {
+      let endPos = startPos + perPerson - 1;
+      if (i === group.length - 1) endPos = total + (row === "CH00" ? -1 : 0);
+      output += `${person}: позиции ${startPos}–${endPos}\n`;
+      startPos = endPos + 1;
+    });
+  });
+
+  resultDiv.innerHTML = `<pre>${output}</pre>`;
+}
+
+function copyResult() {
+  const text = document.getElementById("result").innerText;
+  if (!text.trim()) {
+    alert("Сначала нажмите «Распределить», чтобы сгенерировать результат!");
+    return;
+  }
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Результат скопирован ✅"))
+    .catch(() => alert("Ошибка при копировании ❌"));
+}
+</script>
+
+</body>
+</html>
